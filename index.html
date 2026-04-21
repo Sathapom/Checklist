@@ -1,235 +1,264 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  CheckCircle2, 
-  Circle, 
-  ListTodo, 
-  User, 
-  Wallet, 
-  Home, 
-  Trash2, 
-  Info 
-} from 'lucide-react';
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เช็คลิสต์กู้สร้างบ้าน</title>
+  
+  <!-- โหลด Tailwind CSS ผ่าน CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- โหลด React และ ReactDOM -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  
+  <!-- โหลด Babel เพื่อแปลภาษา JSX -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="bg-slate-50">
+  <!-- จุดที่จะนำแอปพลิเคชันไปแสดง -->
+  <div id="root"></div>
 
-const checklistData = [
-  {
-    id: 'steps',
-    title: 'ขั้นตอนที่ต้องทำ (Process Steps)',
-    icon: ListTodo,
-    color: 'text-blue-600',
-    bgColor: 'bg-blue-100',
-    items: [
-      { id: 's1', text: 'หาที่ดินและทำสัญญาจะซื้อจะขาย', note: 'ระบุเงื่อนไขการมัดจำและระยะเวลาโอนให้ชัดเจน' },
-      { id: 's2', text: 'หาบริษัทรับสร้างบ้าน / ผู้รับเหมา', note: 'เพื่อออกแบบบ้านและประเมินราคา' },
-      { id: 's3', text: 'ขอใบอนุญาตก่อสร้าง (อ.1)', note: 'ยื่นแบบกับเทศบาลหรือ อบต. ในพื้นที่' },
-      { id: 's4', text: 'เปรียบเทียบสินเชื่อธนาคาร', note: 'ตรวจสอบสวัสดิการที่ทำงานเพื่อดอกเบี้ยพิเศษ' },
-      { id: 's5', text: 'ยื่นเอกสารขอกู้กับธนาคาร', note: 'ธนาคารจะส่งเจ้าหน้าที่มาประเมินที่ดินและแบบบ้าน' },
-      { id: 's6', text: 'ทำสัญญาและจดจำนองที่กรมที่ดิน', note: 'ทำพร้อมกับการโอนกรรมสิทธิ์ที่ดิน' },
-      { id: 's7', text: 'เบิกเงินงวดแรกและเริ่มก่อสร้าง', note: 'เงินค่าก่อสร้างจะแบ่งจ่ายตามงวดงาน' },
-    ]
-  },
-  {
-    id: 'docs_personal',
-    title: 'เอกสารส่วนบุคคล',
-    icon: User,
-    color: 'text-purple-600',
-    bgColor: 'bg-purple-100',
-    items: [
-      { id: 'dp1', text: 'สำเนาบัตรประชาชน' },
-      { id: 'dp2', text: 'สำเนาทะเบียนบ้าน (ทุกหน้า)' },
-      { id: 'dp3', text: 'สำเนาใบเปลี่ยนชื่อ-นามสกุล (ถ้ามี)', isOptional: true },
-      { id: 'dp4', text: 'สำเนาทะเบียนสมรส / ใบหย่า / ใบมรณบัตร (ถ้ามี)', isOptional: true },
-    ]
-  },
-  {
-    id: 'docs_income',
-    title: 'เอกสารแสดงรายได้',
-    icon: Wallet,
-    color: 'text-green-600',
-    bgColor: 'bg-green-100',
-    items: [
-      { id: 'di1', text: 'ใบรับรองเงินเดือน', note: 'ฉบับจริง อายุไม่เกิน 1-3 เดือน' },
-      { id: 'di2', text: 'สลิปเงินเดือนย้อนหลัง 3-6 เดือน' },
-      { id: 'di3', text: 'รายการเดินบัญชี (Statement) ย้อนหลัง 6 เดือน', note: 'บัญชีที่เงินเดือนเข้า' },
-      { id: 'di4', text: 'สำเนาบัตรประจำตัวเจ้าหน้าที่ของรัฐ', note: 'ถ้ามี เพื่อใช้สิทธิสวัสดิการ' },
-    ]
-  },
-  {
-    id: 'docs_property',
-    title: 'เอกสารหลักประกันและการก่อสร้าง',
-    icon: Home,
-    color: 'text-orange-600',
-    bgColor: 'bg-orange-100',
-    items: [
-      { id: 'dc1', text: 'สำเนาโฉนดที่ดิน (หน้า-หลัง)', note: 'ถ่ายสำเนาขนาดเท่าตัวจริง' },
-      { id: 'dc2', text: 'สัญญาจะซื้อจะขายที่ดิน' },
-      { id: 'dc3', text: 'แบบแปลนบ้าน (Floor Plan) และรูปด้าน' },
-      { id: 'dc4', text: 'ใบประมาณการค่าก่อสร้าง (BOQ)' },
-      { id: 'dc5', text: 'สัญญาจ้างรับเหมาก่อสร้าง', note: 'ระบุงวดงานให้สอดคล้องกับงวดธนาคาร' },
-      { id: 'dc6', text: 'ใบอนุญาตก่อสร้างอาคาร (อ.1)', note: 'เอกสารที่ได้รับอนุมัติจากหน่วยงานรัฐแล้ว' },
-    ]
-  }
-];
+  <!-- โค้ด React ทั้งหมดจะอยู่ในนี้ -->
+  <script type="text/babel">
+    const { useState, useEffect } = React;
 
-export default function App() {
-  const [checkedItems, setCheckedItems] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('homeLoanChecklist');
-      if (saved) return JSON.parse(saved);
-    }
-    return {};
-  });
-  const [progress, setProgress] = useState(0);
-  const [totalItems, setTotalItems] = useState(0);
+    // --- ส่วนไอคอน (แปลงจาก lucide-react เป็น SVG ให้อ่านบน HTML ได้โดยตรง) ---
+    const ListTodo = ({ size = 24, className = "" }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M14 14H20"/><path d="M14 18H20"/><path d="M14 22H20"/><path d="M14 10H20"/><path d="M14 6H20"/><path d="M4 14H8V22H4z"/><path d="M4 6H8V10H4z"/></svg>;
+    const User = ({ size = 24, className = "" }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>;
+    const Wallet = ({ size = 24, className = "" }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>;
+    const Home = ({ size = 24, className = "" }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>;
+    const Trash2 = ({ size = 24, className = "" }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>;
+    const Info = ({ size = 24, className = "" }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>;
+    const CheckCircle2 = ({ size = 24, className = "" }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>;
+    const Circle = ({ size = 24, className = "" }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/></svg>;
 
-  useEffect(() => {
-    // บันทึกข้อมูลลง Local Storage ทุกครั้งที่มีการเปลี่ยนแปลง
-    localStorage.setItem('homeLoanChecklist', JSON.stringify(checkedItems));
+    // --- ข้อมูลเช็คลิสต์ ---
+    const checklistData = [
+      {
+        id: 'steps',
+        title: 'ขั้นตอนที่ต้องทำ (Process Steps)',
+        icon: ListTodo,
+        color: 'text-blue-600',
+        bgColor: 'bg-blue-100',
+        items: [
+          { id: 's1', text: 'หาที่ดินและทำสัญญาจะซื้อจะขาย', note: 'ระบุเงื่อนไขการมัดจำและระยะเวลาโอนให้ชัดเจน' },
+          { id: 's2', text: 'หาบริษัทรับสร้างบ้าน / ผู้รับเหมา', note: 'เพื่อออกแบบบ้านและประเมินราคา' },
+          { id: 's3', text: 'ขอใบอนุญาตก่อสร้าง (อ.1)', note: 'ยื่นแบบกับเทศบาลหรือ อบต. ในพื้นที่' },
+          { id: 's4', text: 'เปรียบเทียบสินเชื่อธนาคาร', note: 'ตรวจสอบสวัสดิการที่ทำงานเพื่อดอกเบี้ยพิเศษ' },
+          { id: 's5', text: 'ยื่นเอกสารขอกู้กับธนาคาร', note: 'ธนาคารจะส่งเจ้าหน้าที่มาประเมินที่ดินและแบบบ้าน' },
+          { id: 's6', text: 'ทำสัญญาและจดจำนองที่กรมที่ดิน', note: 'ทำพร้อมกับการโอนกรรมสิทธิ์ที่ดิน' },
+          { id: 's7', text: 'เบิกเงินงวดแรกและเริ่มก่อสร้าง', note: 'เงินค่าก่อสร้างจะแบ่งจ่ายตามงวดงาน' },
+        ]
+      },
+      {
+        id: 'docs_personal',
+        title: 'เอกสารส่วนบุคคล',
+        icon: User,
+        color: 'text-purple-600',
+        bgColor: 'bg-purple-100',
+        items: [
+          { id: 'dp1', text: 'สำเนาบัตรประชาชน' },
+          { id: 'dp2', text: 'สำเนาทะเบียนบ้าน (ทุกหน้า)' },
+          { id: 'dp3', text: 'สำเนาใบเปลี่ยนชื่อ-นามสกุล (ถ้ามี)', isOptional: true },
+          { id: 'dp4', text: 'สำเนาทะเบียนสมรส / ใบหย่า / ใบมรณบัตร (ถ้ามี)', isOptional: true },
+        ]
+      },
+      {
+        id: 'docs_income',
+        title: 'เอกสารแสดงรายได้',
+        icon: Wallet,
+        color: 'text-green-600',
+        bgColor: 'bg-green-100',
+        items: [
+          { id: 'di1', text: 'ใบรับรองเงินเดือน', note: 'ฉบับจริง อายุไม่เกิน 1-3 เดือน' },
+          { id: 'di2', text: 'สลิปเงินเดือนย้อนหลัง 3-6 เดือน' },
+          { id: 'di3', text: 'รายการเดินบัญชี (Statement) ย้อนหลัง 6 เดือน', note: 'บัญชีที่เงินเดือนเข้า' },
+          { id: 'di4', text: 'สำเนาบัตรประจำตัวเจ้าหน้าที่ของรัฐ', note: 'ถ้ามี เพื่อใช้สิทธิสวัสดิการ' },
+        ]
+      },
+      {
+        id: 'docs_property',
+        title: 'เอกสารหลักประกันและการก่อสร้าง',
+        icon: Home,
+        color: 'text-orange-600',
+        bgColor: 'bg-orange-100',
+        items: [
+          { id: 'dc1', text: 'สำเนาโฉนดที่ดิน (หน้า-หลัง)', note: 'ถ่ายสำเนาขนาดเท่าตัวจริง' },
+          { id: 'dc2', text: 'สัญญาจะซื้อจะขายที่ดิน' },
+          { id: 'dc3', text: 'แบบแปลนบ้าน (Floor Plan) และรูปด้าน' },
+          { id: 'dc4', text: 'ใบประมาณการค่าก่อสร้าง (BOQ)' },
+          { id: 'dc5', text: 'สัญญาจ้างรับเหมาก่อสร้าง', note: 'ระบุงวดงานให้สอดคล้องกับงวดธนาคาร' },
+          { id: 'dc6', text: 'ใบอนุญาตก่อสร้างอาคาร (อ.1)', note: 'เอกสารที่ได้รับอนุมัติจากหน่วยงานรัฐแล้ว' },
+        ]
+      }
+    ];
 
-    // คำนวณ Progress Bar โดยนับเฉพาะรายการที่ "บังคับ" (isOptional ไม่เป็น true)
-    let totalMandatory = 0;
-    let completedMandatory = 0;
-
-    checklistData.forEach(section => {
-      section.items.forEach(item => {
-        if (!item.isOptional) {
-          totalMandatory++;
-          if (checkedItems[item.id]) {
-            completedMandatory++;
-          }
-        }
+    // --- ระบบหลัก ---
+    function App() {
+      const [checkedItems, setCheckedItems] = useState(() => {
+        const saved = localStorage.getItem('homeLoanChecklist');
+        if (saved) return JSON.parse(saved);
+        return {};
       });
-    });
+      const [progress, setProgress] = useState(0);
+      const [totalItems, setTotalItems] = useState(0);
 
-    setTotalItems(totalMandatory);
-    if (totalMandatory > 0) {
-      setProgress(Math.round((completedMandatory / totalMandatory) * 100));
-    }
-  }, [checkedItems]);
+      useEffect(() => {
+        // บันทึกข้อมูลลง Local Storage ทุกครั้งที่มีการเปลี่ยนแปลง
+        localStorage.setItem('homeLoanChecklist', JSON.stringify(checkedItems));
 
-  const toggleItem = (id) => {
-    setCheckedItems(prev => ({
-      ...prev,
-      [id]: !prev[id]
-    }));
-  };
+        // คำนวณ Progress Bar โดยนับเฉพาะรายการที่ "บังคับ" (isOptional ไม่เป็น true)
+        let totalMandatory = 0;
+        let completedMandatory = 0;
 
-  const resetChecklist = () => {
-    if (confirm('คุณต้องการล้างข้อมูลเช็คลิสต์ทั้งหมดใช่หรือไม่?')) {
-      setCheckedItems({});
-      localStorage.removeItem('homeLoanChecklist');
-    }
-  };
+        checklistData.forEach(section => {
+          section.items.forEach(item => {
+            if (!item.isOptional) {
+              totalMandatory++;
+              if (checkedItems[item.id]) {
+                completedMandatory++;
+              }
+            }
+          });
+        });
 
-  return (
-    <div className="min-h-screen bg-slate-50 pb-20 font-sans">
-      {/* Header & Progress Bar (Sticky) */}
-      <div className="sticky top-0 z-10 bg-white shadow-sm px-4 py-4 mb-6">
-        <div className="max-w-3xl mx-auto">
-          <div className="flex justify-between items-center mb-3">
-            <div>
-              <h1 className="text-xl font-bold text-slate-800">เช็คลิสต์กู้สร้างบ้าน</h1>
-              <p className="text-sm text-slate-500">ซื้อที่ดินพร้อมปลูกสร้าง</p>
-            </div>
-            <button 
-              onClick={resetChecklist}
-              className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-colors"
-              title="เริ่มใหม่"
-            >
-              <Trash2 size={20} />
-            </button>
-          </div>
-          
-          <div className="flex items-center gap-3">
-            <div className="flex-1 bg-slate-100 rounded-full h-3 overflow-hidden">
-              <div 
-                className="bg-blue-600 h-full rounded-full transition-all duration-500 ease-out"
-                style={{ width: `${progress}%` }}
-              ></div>
-            </div>
-            <span className="text-sm font-semibold text-blue-700 min-w-[3ch] text-right">
-              {progress}%
-            </span>
-          </div>
-        </div>
-      </div>
+        setTotalItems(totalMandatory);
+        if (totalMandatory > 0) {
+          setProgress(Math.round((completedMandatory / totalMandatory) * 100));
+        }
+      }, [checkedItems]);
 
-      {/* Main Content */}
-      <div className="max-w-3xl mx-auto px-4 space-y-6">
-        
-        {/* Tips Card */}
-        <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 flex gap-3">
-          <Info className="text-blue-500 shrink-0 mt-0.5" size={20} />
-          <div className="text-sm text-blue-800">
-            <p className="font-semibold mb-1">คำแนะนำเพิ่มเติม:</p>
-            <ul className="list-disc pl-4 space-y-1">
-              <li>ควรเตรียมเงินสำรองไว้ประมาณ 10-20% ของงบทั้งหมด</li>
-              <li>การแบ่งงวดงานในสัญญาจ้าง ควรล้อไปกับงวดการเบิกเงินของธนาคาร</li>
-            </ul>
-          </div>
-        </div>
+      const toggleItem = (id) => {
+        setCheckedItems(prev => ({
+          ...prev,
+          [id]: !prev[id]
+        }));
+      };
 
-        {/* Checklist Sections */}
-        {checklistData.map((section) => {
-          const Icon = section.icon;
-          const sectionCompletedCount = section.items.filter(item => checkedItems[item.id]).length;
-          const isSectionComplete = sectionCompletedCount === section.items.length;
+      const resetChecklist = () => {
+        if (confirm('คุณต้องการล้างข้อมูลเช็คลิสต์ทั้งหมดใช่หรือไม่?')) {
+          setCheckedItems({});
+          localStorage.removeItem('homeLoanChecklist');
+        }
+      };
 
-          return (
-            <div key={section.id} className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-              {/* Section Header */}
-              <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-                <div className="flex items-center gap-3">
-                  <div className={`p-2 rounded-lg ${section.bgColor} ${section.color}`}>
-                    <Icon size={20} />
-                  </div>
-                  <h2 className="font-semibold text-slate-800">{section.title}</h2>
+      return (
+        <div className="min-h-screen pb-20 font-sans">
+          {/* Header & Progress Bar (Sticky) */}
+          <div className="sticky top-0 z-10 bg-white shadow-sm px-4 py-4 mb-6">
+            <div className="max-w-3xl mx-auto">
+              <div className="flex justify-between items-center mb-3">
+                <div>
+                  <h1 className="text-xl font-bold text-slate-800">เช็คลิสต์กู้สร้างบ้าน</h1>
+                  <p className="text-sm text-slate-500">ซื้อที่ดินพร้อมปลูกสร้าง</p>
                 </div>
-                <span className="text-xs font-medium text-slate-500 bg-white px-2 py-1 rounded-full border border-slate-200">
-                  {sectionCompletedCount} / {section.items.length}
+                <button 
+                  onClick={resetChecklist}
+                  className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-colors"
+                  title="เริ่มใหม่"
+                >
+                  <Trash2 size={20} />
+                </button>
+              </div>
+              
+              <div className="flex items-center gap-3">
+                <div className="flex-1 bg-slate-100 rounded-full h-3 overflow-hidden">
+                  <div 
+                    className="bg-blue-600 h-full rounded-full transition-all duration-500 ease-out"
+                    style={{ width: `${progress}%` }}
+                  ></div>
+                </div>
+                <span className="text-sm font-semibold text-blue-700 min-w-[3ch] text-right">
+                  {progress}%
                 </span>
               </div>
+            </div>
+          </div>
 
-              {/* Section Items */}
-              <div className="divide-y divide-slate-50">
-                {section.items.map((item) => {
-                  const isChecked = !!checkedItems[item.id];
-                  return (
-                    <div 
-                      key={item.id}
-                      onClick={() => toggleItem(item.id)}
-                      className={`px-5 py-4 flex gap-4 cursor-pointer transition-colors hover:bg-slate-50 ${isChecked ? 'bg-slate-50/50' : ''}`}
-                    >
-                      <div className="mt-0.5 shrink-0">
-                        {isChecked ? (
-                          <CheckCircle2 className="text-green-500" size={24} />
-                        ) : (
-                          <Circle className="text-slate-300" size={24} />
-                        )}
-                      </div>
-                      <div className="flex-1">
-                    <p className={`text-[15px] transition-all ${isChecked ? 'text-slate-400 line-through' : 'text-slate-700 font-medium'}`}>
-                      {item.text}
-                      {item.isOptional && (
-                        <span className="ml-2 inline-block px-2 py-0.5 rounded-full border border-slate-200 bg-slate-50 text-slate-400 text-[10px] font-normal align-middle">
-                          ไม่บังคับ
-                        </span>
-                      )}
-                    </p>
-                    {item.note && (
-                          <p className={`text-xs mt-1 transition-all ${isChecked ? 'text-slate-300' : 'text-slate-500'}`}>
-                            * {item.note}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
+          {/* Main Content */}
+          <div className="max-w-3xl mx-auto px-4 space-y-6">
+            
+            {/* Tips Card */}
+            <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 flex gap-3">
+              <Info className="text-blue-500 shrink-0 mt-0.5" size={20} />
+              <div className="text-sm text-blue-800">
+                <p className="font-semibold mb-1">คำแนะนำเพิ่มเติม:</p>
+                <ul className="list-disc pl-4 space-y-1">
+                  <li>ควรเตรียมเงินสำรองไว้ประมาณ 10-20% ของงบทั้งหมด</li>
+                  <li>การแบ่งงวดงานในสัญญาจ้าง ควรล้อไปกับงวดการเบิกเงินของธนาคาร</li>
+                </ul>
               </div>
             </div>
-          );
-        })}
 
-      </div>
-    </div>
-  );
-}
+            {/* Checklist Sections */}
+            {checklistData.map((section) => {
+              const Icon = section.icon;
+              const sectionCompletedCount = section.items.filter(item => checkedItems[item.id]).length;
+
+              return (
+                <div key={section.id} className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                  {/* Section Header */}
+                  <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                    <div className="flex items-center gap-3">
+                      <div className={`p-2 rounded-lg ${section.bgColor} ${section.color}`}>
+                        <Icon size={20} />
+                      </div>
+                      <h2 className="font-semibold text-slate-800">{section.title}</h2>
+                    </div>
+                    <span className="text-xs font-medium text-slate-500 bg-white px-2 py-1 rounded-full border border-slate-200">
+                      {sectionCompletedCount} / {section.items.length}
+                    </span>
+                  </div>
+
+                  {/* Section Items */}
+                  <div className="divide-y divide-slate-50">
+                    {section.items.map((item) => {
+                      const isChecked = !!checkedItems[item.id];
+                      return (
+                        <div 
+                          key={item.id}
+                          onClick={() => toggleItem(item.id)}
+                          className={`px-5 py-4 flex gap-4 cursor-pointer transition-colors hover:bg-slate-50 ${isChecked ? 'bg-slate-50/50' : ''}`}
+                        >
+                          <div className="mt-0.5 shrink-0">
+                            {isChecked ? (
+                              <CheckCircle2 className="text-green-500" size={24} />
+                            ) : (
+                              <Circle className="text-slate-300" size={24} />
+                            )}
+                          </div>
+                          <div className="flex-1">
+                        <p className={`text-[15px] transition-all ${isChecked ? 'text-slate-400 line-through' : 'text-slate-700 font-medium'}`}>
+                          {item.text}
+                          {item.isOptional && (
+                            <span className="ml-2 inline-block px-2 py-0.5 rounded-full border border-slate-200 bg-slate-50 text-slate-400 text-[10px] font-normal align-middle">
+                              ไม่บังคับ
+                            </span>
+                          )}
+                        </p>
+                        {item.note && (
+                              <p className={`text-xs mt-1 transition-all ${isChecked ? 'text-slate-300' : 'text-slate-500'}`}>
+                                * {item.note}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+
+          </div>
+        </div>
+      );
+    }
+
+    // คำสั่งสร้างและแสดงผลแอปพลิเคชัน
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
